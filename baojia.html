@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天翼云价格报价系统 - 多主机版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        h1 {
+            color: #1f2937;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #374151;
+            font-size: 22px;
+            margin: 20px 0 15px;
+            padding-left: 10px;
+            border-left: 4px solid #2563eb;
+        }
+
+        h3 {
+            color: #4b5563;
+            font-size: 18px;
+            margin: 15px 0 10px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button.secondary {
+            background-color: #6b7280;
+        }
+
+        button.secondary:hover {
+            background-color: #4b5563;
+        }
+
+        button.success {
+            background-color: #10b981;
+        }
+
+        button.success:hover {
+            background-color: #059669;
+        }
+
+        button.danger {
+            background-color: #ef4444;
+        }
+
+        button.danger:hover {
+            background-color: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #d1d5db;
+        }
+
+        th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+        }
+
+        .disk-item {
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .host-item {
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .host-item h4 {
+            color: #2563eb;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .host-item .host-actions {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .host-item .host-actions button {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        .quote-result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e0f2fe;
+            border-radius: 8px;
+        }
+
+        .quote-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .quote-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #94a3b8;
+        }
+
+        .highlight {
+            color: #dc2626;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .alert-info {
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .discount-info {
+            color: #059669;
+            font-weight: 500;
+            margin: 5px 0;
+        }
+
+        .host-list {
+            margin: 20px 0;
+        }
+
+        .disk-container {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .selected-host-indicator {
+            background-color: #dbeafe;
+            border-left: 4px solid #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>天翼云价格报价系统 - 多主机版</h1>
+            <p>支持添加多个云主机和云硬盘，自动计算包年折扣，生成详细报价单</p>
+        </header>
+
+        <!-- 步骤1：添加云主机 -->
+        <div class="step" id="step1">
+            <h2>步骤1：添加云主机</h2>
+            
+            <div class="form-group">
+                <label for="hostType">主机类型</label>
+                <select id="hostType" onchange="showHostSpecs()">
+                    <option value="">请选择主机类型</option>
+                    <option value="non-gpu">非GPU云主机</option>
+                    <option value="gpu">GPU云主机</option>
+                </select>
+            </div>
+
+            <!-- 非GPU主机规格 -->
+            <div id="nonGpuSpecs" class="hidden">
+                <h3>非GPU云主机规格列表</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>规格名称</th>
+                            <th>vCPU包月单价(元)</th>
+                            <th>vCPU按需单价(元/小时)</th>
+                            <th>内存包月单价(元/GB)</th>
+                            <th>内存按需单价(元/GB/小时)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nonGpuSpecsTable">
+                        <!-- 由JS动态填充 -->
+                    </tbody>
+                </table>
+                <div class="form-group">
+                    <label for="nonGpuSpec">选择规格</label>
+                    <select id="nonGpuSpec">
+                        <!-- 由JS动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="vcpuCount">vCPU核数</label>
+                    <input type="number" id="vcpuCount" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="memSize">内存大小(GB)</label>
+                    <input type="number" id="memSize" min="1" value="4">
+                </div>
+            </div>
+
+            <!-- GPU主机规格 -->
+            <div id="gpuSpecs" class="hidden">
+                <h3>GPU云主机规格列表</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>规格名称</th>
+                            <th>配置</th>
+                            <th>包月单价(元)</th>
+                            <th>按需单价(元/小时)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gpuSpecsTable">
+                        <!-- 由JS动态填充 -->
+                    </tbody>
+                </table>
+                <div class="form-group">
+                    <label for="gpuSpec">选择规格</label>
+                    <select id="gpuSpec">
+                        <!-- 由JS动态填充 -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- 计费方式 -->
+            <div class="form-group">
+                <label for="billingType">计费方式</label>
+                <select id="billingType" onchange="showDurationInput()">
+                    <option value="">请选择计费方式</option>
+                    <option value="monthly">按月（无包年优惠）</option>
+                    <option value="yearly">包年（享对应年数优惠）</option>
+                    <option value="onDemand">按需（无包年优惠）</option>
+                </select>
+            </div>
+
+            <!-- 时长输入 -->
+            <div id="durationInput" class="hidden">
+                <!-- 按月时长 -->
+                <div class="form-group" id="monthlyDuration" class="hidden">
+                    <label for="months">使用时长(月)</label>
+                    <input type="number" id="months" min="1" value="1">
+                </div>
+                <!-- 包年时长 -->
+                <div class="form-group" id="yearlyDuration" class="hidden">
+                    <label for="years">包年时长(年)</label>
+                    <select id="years">
+                        <option value="1">1年</option>
+                        <option value="2">2年</option>
+                        <option value="3">3年</option>
+                        <option value="4">4年</option>
+                        <option value="5">5年</option>
+                    </select>
+                </div>
+                <!-- 按需时长 -->
+                <div class="form-group" id="onDemandDuration" class="hidden">
+                    <label for="hours">使用时长(小时)</label>
+                    <input type="number" id="hours" min="0.1" step="0.1" value="1">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button onclick="addHost()" class="success">添加主机到列表</button>
+                <button onclick="toggleHostList()" class="secondary">查看已添加主机</button>
+            </div>
+
+            <!-- 已添加主机列表 -->
+            <div id="hostListContainer" class="hidden">
+                <h3>已添加的云主机</h3>
+                <div id="hostList" class="host-list"></div>
+                
+                <div class="btn-group">
+                    <button onclick="toggleHostList()" class="secondary">收起主机列表</button>
+                    <button onclick="proceedToDisks()" disabled="disabled" id="proceedBtn">下一步：为选中主机添加硬盘</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤2：添加硬盘 -->
+        <div class="step hidden" id="step2">
+            <h2>步骤2：为选中主机添加云硬盘</h2>
+            <div id="currentHostInfo" class="alert alert-info hidden"></div>
+
+            <h3>云硬盘类型列表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>硬盘类型</th>
+                        <th>包月单价(元/GB)</th>
+                        <th>按需单价(元/GB/小时)</th>
+                    </tr>
+                </thead>
+                <tbody id="diskTypesTable">
+                    <!-- 由JS动态填充 -->
+                </tbody>
+            </table>
+
+            <div id="diskDiscountInfo" class="discount-info hidden"></div>
+
+            <div class="form-group">
+                <label for="diskType">选择硬盘类型</label>
+                <select id="diskType">
+                    <!-- 由JS动态填充 -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="diskCapacity">硬盘容量(GB)</label>
+                <input type="number" id="diskCapacity" min="10" value="100">
+            </div>
+
+            <div class="btn-group">
+                <button onclick="addDiskToHost()">添加硬盘到当前主机</button>
+                <button onclick="backToHosts()" class="secondary">返回主机管理</button>
+            </div>
+
+            <h3>当前主机的硬盘列表</h3>
+            <div id="currentHostDiskList" class="disk-container"></div>
+
+            <div class="btn-group" style="margin-top: 20px;">
+                <button onclick="finishDiskAdding()" class="success">完成当前主机硬盘配置</button>
+                <button onclick="generateQuote()" class="secondary">生成完整报价单</button>
+            </div>
+        </div>
+
+        <!-- 步骤3：报价单结果 -->
+        <div id="quoteResult" class="quote-result hidden">
+            <!-- 由JS动态填充报价单 -->
+        </div>
+    </div>
+
+    <script>
+        // 1. 价格数据（与原代码一致）
+        const nonGpuHost = {
+            "通用型s7": {
+                "vCPU": {"包月单价": 45.69, "按需单价": 0.095},
+                "内存": {"包月单价": 16.31, "按需单价": 0.034},
+                "规格名称": "通用型s7"
+            },
+            "通用型s8e": {
+                "vCPU": {"包月单价": 46.00, "按需单价": 0.096},
+                "内存": {"包月单价": 17.00, "按需单价": 0.035},
+                "规格名称": "通用型s8e"
+            },
+            "海光通用型hs3x": {
+                "vCPU": {"包月单价": 45.00, "按需单价": 0.0938},
+                "内存": {"包月单价": 16.00, "按需单价": 0.0333},
+                "规格名称": "海光通用型hs3x"
+            },
+            "海光通用型hs1": {
+                "vCPU": {"包月单价": 45.00, "按需单价": 0.0938},
+                "内存": {"包月单价": 16.00, "按需单价": 0.0333},
+                "规格名称": "海光通用型hs1"
+            },
+            "计算型c8e": {
+                "vCPU": {"包月单价": 74.00, "按需单价": 0.154},
+                "内存": {"包月单价": 14.00, "按需单价": 0.029},
+                "规格名称": "计算型c8e"
+            },
+            "计算型c7": {
+                "vCPU": {"包月单价": 73.00, "按需单价": 0.152},
+                "内存": {"包月单价": 14.00, "按需单价": 0.029},
+                "规格名称": "计算型c7"
+            },
+            "海光计算型hc3x": {
+                "vCPU": {"包月单价": 89.00, "按需单价": 0.1854},
+                "内存": {"包月单价": 14.00, "按需单价": 0.0292},
+                "规格名称": "海光计算型hc3x"
+            },
+            "内存型m8e": {
+                "vCPU": {"包月单价": 60.00, "按需单价": 0.125},
+                "内存": {"包月单价": 14.00, "按需单价": 0.029},
+                "规格名称": "内存型m8e"
+            },
+            "内存型m7": {
+                "vCPU": {"包月单价": 58.43, "按需单价": 0.124},
+                "内存": {"包月单价": 14.00, "按需单价": 0.029},
+                "规格名称": "内存型m7"
+            },
+            "海光内存型hm3x": {
+                "vCPU": {"包月单价": 89.00, "按需单价": 0.1854},
+                "内存": {"包月单价": 14.00, "按需单价": 0.0292},
+                "规格名称": "海光内存型hm3x"
+            }
+        };
+
+        const gpuHost = {
+            "pak3.4xlarge.8(Ascend 910B)": {
+                "配置": "vCPU:16核, 内存:128GB, 显存:64GB",
+                "包月单价": 18454.00,
+                "按需单价": 38.45,
+                "规格名称": "pak3.4xlarge.8(Ascend 910B)"
+            },
+            "pak2.4xlarge.8(Atlas 300I Duo)": {
+                "配置": "vCPU:16核, 内存:128GB, 显存:96GB",
+                "包月单价": 6525.00,
+                "按需单价": 13.59,
+                "规格名称": "pak2.4xlarge.8(Atlas 300I Duo)"
+            },
+            "pi7.4xlarge.4(A10)": {
+                "配置": "vCPU:16核, 内存:64GB, 显存:24GB",
+                "包月单价": 4447.43,
+                "按需单价": 9.27,
+                "规格名称": "pi7.4xlarge.4(A10)"
+            },
+            "p8a.6xlarge.4(A100)": {
+                "配置": "vCPU:24核, 内存:96GB, 显存:40GB",
+                "包月单价": 10229.09,
+                "按需单价": 21.30,
+                "规格名称": "p8a.6xlarge.4(A100)"
+            },
+            "pi2.2xlarge.4(T4)": {
+                "配置": "vCPU:8核, 内存:32GB, 显存:16GB",
+                "包月单价": 3515.00,
+                "按需单价": 7.32,
+                "规格名称": "pi2.2xlarge.4(T4)"
+            }
+        };
+
+        const diskTypes = {
+            "普通IO（SATA）": {"包月单价": 0.30, "按需单价": 0.0005},
+            "高IO（SAS）": {"包月单价": 0.40, "按需单价": 0.0009},
+            "通用型SSD": {"包月单价": 0.70, "按需单价": 0.00097},
+            "超高IO（SSD）": {"包月单价": 1.20, "按需单价": 0.0017},
+            "极速型SSD": {"包月单价": 2.00, "按需单价": 0.0042}
+        };
+
+        const hostAnnualDiscount = {
+            "s2": {"1年": 0.85, "2年": 0.70, "3年": 0.50, "4年": 0.45, "5年": 0.40},
+            "s3": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "s6": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "s7": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "s8e": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "s8r": {"1年": 0.85, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "s8": {"1年": 0.85, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "c3": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "c6": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "c7": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "c8e": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "c8a": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "c8": {"1年": 0.85, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "m2": {"1年": 0.85, "2年": 0.70, "3年": 0.50, "4年": 0.45, "5年": 0.40},
+            "m3": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "m6": {"1年": 0.60, "2年": 0.55, "3年": 0.30, "4年": 0.30, "5年": 0.30},
+            "m7": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "m8e": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "m8a": {"1年": 0.60, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "m8": {"1年": 0.85, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00},
+            "hs3x": {"1年": 0.95, "2年": 0.90, "3年": 0.85, "4年": 0.85, "5年": 0.85},
+            "hs1": {"1年": 0.85, "2年": 0.70, "3年": 0.50, "4年": 0.50, "5年": 0.50},
+            "hc3x": {"1年": 0.95, "2年": 0.90, "3年": 0.85, "4年": 0.85, "5年": 0.85},
+            "hm3x": {"1年": 0.95, "2年": 0.90, "3年": 0.85, "4年": 0.85, "5年": 0.85},
+            "gpu-general": {"1年": 0.85, "2年": 1.00, "3年": 1.00, "4年": 1.00, "5年": 1.00}
+        };
+
+        const diskAnnualDiscount = {
+            "1年": 0.85,
+            "2年": 0.70,
+            "3年": 0.50
+        };
+
+        // 2. 全局变量 - 多主机管理
+        let hostList = []; // 存储所有添加的主机
+        let currentHostId = null; // 当前选中的主机ID
+        let hostIdCounter = 1; // 主机ID计数器
+
+        // 3. 页面加载初始化
+        window.onload = function() {
+            // 填充硬盘类型表
+            const diskTable = document.getElementById("diskTypesTable");
+            const diskSelect = document.getElementById("diskType");
+            
+            for (const [type, prices] of Object.entries(diskTypes)) {
+                // 填充表格
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${type}</td>
+                    <td>${prices["包月单价"].toFixed(2)}</td>
+                    <td>${prices["按需单价"].toFixed(6)}</td>
+                `;
+                diskTable.appendChild(row);
+
+                // 填充下拉框
+                const option = document.createElement("option");
+                option.value = type;
+                option.textContent = type;
+                diskSelect.appendChild(option);
+            }
+        };
+
+        // 4. 显示主机规格列表
+        function showHostSpecs() {
+            const hostType = document.getElementById("hostType").value;
+            const nonGpuDiv = document.getElementById("nonGpuSpecs");
+            const gpuDiv = document.getElementById("gpuSpecs");
+
+            // 隐藏所有规格
+            nonGpuDiv.classList.add("hidden");
+            gpuDiv.classList.add("hidden");
+
+            if (hostType === "non-gpu") {
+                // 显示非GPU规格
+                nonGpuDiv.classList.remove("hidden");
+                const table = document.getElementById("nonGpuSpecsTable");
+                const select = document.getElementById("nonGpuSpec");
+                
+                // 清空原有内容
+                table.innerHTML = "";
+                select.innerHTML = "";
+
+                // 填充表格和下拉框
+                for (const [name, info] of Object.entries(nonGpuHost)) {
+                    // 填充表格
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${info["规格名称"]}</td>
+                        <td>${info["vCPU"]["包月单价"].toFixed(2)}</td>
+                        <td>${info["vCPU"]["按需单价"].toFixed(4)}</td>
+                        <td>${info["内存"]["包月单价"].toFixed(2)}</td>
+                        <td>${info["内存"]["按需单价"].toFixed(4)}</td>
+                    `;
+                    table.appendChild(row);
+
+                    // 填充下拉框
+                    const option = document.createElement("option");
+                    option.value = name;
+                    option.textContent = info["规格名称"];
+                    select.appendChild(option);
+                }
+            } else if (hostType === "gpu") {
+                // 显示GPU规格
+                gpuDiv.classList.remove("hidden");
+                const table = document.getElementById("gpuSpecsTable");
+                const select = document.getElementById("gpuSpec");
+                
+                // 清空原有内容
+                table.innerHTML = "";
+                select.innerHTML = "";
+
+                // 填充表格和下拉框
+                for (const [name, info] of Object.entries(gpuHost)) {
+                    // 填充表格
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${info["规格名称"]}</td>
+                        <td>${info["配置"]}</td>
+                        <td>${info["包月单价"].toFixed(2)}</td>
+                        <td>${info["按需单价"].toFixed(2)}</td>
+                    `;
+                    table.appendChild(row);
+
+                    // 填充下拉框
+                    const option = document.createElement("option");
+                    option.value = name;
+                    option.textContent = info["规格名称"];
+                    select.appendChild(option);
+                }
+            }
+        }
+
+        // 5. 显示时长输入框（新增包年选项）
+        function showDurationInput() {
+            const billingType = document.getElementById("billingType").value;
+            const durationDiv = document.getElementById("durationInput");
+            const monthlyDiv = document.getElementById("monthlyDuration");
+            const yearlyDiv = document.getElementById("yearlyDuration");
+            const onDemandDiv = document.getElementById("onDemandDuration");
+
+            if (billingType) {
+                durationDiv.classList.remove("hidden");
+                // 隐藏所有时长输入
+                monthlyDiv.classList.add("hidden");
+                yearlyDiv.classList.add("hidden");
+                onDemandDiv.classList.add("hidden");
+
+                // 按需显示对应时长输入
+                if (billingType === "monthly") {
+                    monthlyDiv.classList.remove("hidden");
+                } else if (billingType === "yearly") {
+                    yearlyDiv.classList.remove("hidden");
+                } else if (billingType === "onDemand") {
+                    onDemandDiv.classList.remove("hidden");
+                }
+            } else {
+                durationDiv.classList.add("hidden");
+            }
+        }
+
+        // 6. 提取规格族
+        function extractSpecFamily(specName, hostType) {
+            // 匹配海光系列
+            const hgPattern = /海光(通用型|计算型|内存型)([a-zA-Z0-9]+)/i;
+            const hgMatch = specName.match(hgPattern);
+            if (hgMatch && hgMatch[2]) {
+                const family = hgMatch[2].toLowerCase();
+                if (hostAnnualDiscount[family]) {
+                    return family;
+                }
+            }
+
+            // 匹配普通系列
+            const normalPattern = /(通用型|计算型|内存型)([a-zA-Z0-9]+)/i;
+            const normalMatch = specName.match(normalPattern);
+            if (normalMatch && normalMatch[2]) {
+                const family = normalMatch[2].toLowerCase();
+                if (hostAnnualDiscount[family]) {
+                    return family;
+                }
+            }
+
+            // GPU默认
+            if (hostType === "GPU云主机") {
+                return "gpu-general";
+            }
+
+            return "";
+        }
+
+        // 7. 获取主机折扣（仅包年时生效）
+        function getHostDiscount(specFamily, years) {
+            if (!years || years < 1) {
+                return { discount: 1.0, msg: "未选择包年时长，无优惠" };
+            }
+
+            const yearKey = `${years}年`;
+            if (specFamily && hostAnnualDiscount[specFamily] && hostAnnualDiscount[specFamily][yearKey]) {
+                const discount = hostAnnualDiscount[specFamily][yearKey];
+                return { 
+                    discount: discount, 
+                    msg: `已应用${years}年包年折扣：${(discount * 10).toFixed(1)}折` 
+                };
+            }
+
+            return { discount: 1.0, msg: "未找到对应包年折扣规则，按原价计算" };
+        }
+
+        // 8. 获取硬盘折扣（仅包年时生效）
+        function getDiskDiscount(years) {
+            if (!years || years < 1) {
+                return { discount: 1.0, msg: "未选择包年时长，无优惠" };
+            }
+
+            const yearKey = `${years}年`;
+            if (diskAnnualDiscount[yearKey]) {
+                const discount = diskAnnualDiscount[yearKey];
+                return { 
+                    discount: discount, 
+                    msg: `已应用${years}年包年折扣：${(discount * 10).toFixed(1)}折` 
+                };
+            }
+
+            return { discount: 1.0, msg: "未找到对应包年折扣规则，按原价计算" };
+        }
+
+        // 9. 添加主机到列表（调整计费逻辑：仅包年享折扣）
+        function addHost() {
+            // 验证必填项
+            const hostType = document.getElementById("hostType").value;
+            const billingType = document.getElementById("billingType").value;
+            
+            if (!hostType || !billingType) {
+                alert("请选择主机类型和计费方式！");
+                return;
+            }
+
+            // 构建主机配置
+            const hostConfig = {
+                "id": hostIdCounter++,
+                "主机类型": hostType === "non-gpu" ? "非GPU云主机" : "GPU云主机",
+                "主机规格": "",
+                "主机配置": "",
+                "主机原始费用": 0.0,
+                "主机折扣": 1.0,
+                "主机优惠金额": 0.0,
+                "主机费用": 0.0,
+                "硬盘配置列表": [],
+                "硬盘总原始费用": 0.0,
+                "硬盘总折扣": 1.0,
+                "硬盘总优惠金额": 0.0,
+                "硬盘总费用": 0.0,
+                "计费方式": billingType === "monthly" ? "按月" : (billingType === "yearly" ? "包年" : "按需"),
+                "服务时长": 0,
+                "时长单位": billingType === "monthly" ? "月" : (billingType === "yearly" ? "年" : "小时"),
+                "折扣说明": "",
+                "创建时间": new Date().toLocaleString()
+            };
+
+            // 获取时长 & 计算原始费用
+            let totalMonths = 0; // 统一转换为月数（包年=年数*12）
+            if (billingType === "monthly") {
+                const months = parseInt(document.getElementById("months").value);
+                hostConfig["服务时长"] = months;
+                totalMonths = months;
+            } else if (billingType === "yearly") {
+                const years = parseInt(document.getElementById("years").value);
+                hostConfig["服务时长"] = years;
+                totalMonths = years * 12; // 包年转换为月数计算原始费用
+            } else {
+                const hours = parseFloat(document.getElementById("hours").value);
+                hostConfig["服务时长"] = hours;
+            }
+
+            // 计算主机费用
+            if (hostType === "non-gpu") {
+                // 非GPU主机
+                const specKey = document.getElementById("nonGpuSpec").value;
+                const vcpuCount = parseInt(document.getElementById("vcpuCount").value);
+                const memSize = parseInt(document.getElementById("memSize").value);
+                
+                const specInfo = nonGpuHost[specKey];
+                hostConfig["主机规格"] = specInfo["规格名称"];
+                hostConfig["主机配置"] = `vCPU:${vcpuCount}核, 内存:${memSize}GB`;
+
+                if (billingType === "monthly" || billingType === "yearly") {
+                    // 按月/包年计费（包年=年数*12个月）
+                    const vcpuCost = specInfo["vCPU"]["包月单价"] * vcpuCount * totalMonths;
+                    const memCost = specInfo["内存"]["包月单价"] * memSize * totalMonths;
+                    hostConfig["主机原始费用"] = parseFloat((vcpuCost + memCost).toFixed(2));
+
+                    // 仅包年时计算折扣
+                    if (billingType === "yearly") {
+                        const years = hostConfig["服务时长"];
+                        const specFamily = extractSpecFamily(specInfo["规格名称"], hostConfig["主机类型"]);
+                        const discountResult = getHostDiscount(specFamily, years);
+                        hostConfig["主机折扣"] = discountResult.discount;
+                        hostConfig["折扣说明"] = discountResult.msg;
+                        hostConfig["主机费用"] = parseFloat((hostConfig["主机原始费用"] * discountResult.discount).toFixed(2));
+                        hostConfig["主机优惠金额"] = parseFloat((hostConfig["主机原始费用"] - hostConfig["主机费用"]).toFixed(2));
+                    } else {
+                        // 按月无折扣
+                        hostConfig["主机费用"] = hostConfig["主机原始费用"];
+                        hostConfig["折扣说明"] = "按月计费，无包年优惠";
+                    }
+                } else {
+                    // 按需计费
+                    const hours = hostConfig["服务时长"];
+                    const vcpuCost = specInfo["vCPU"]["按需单价"] * vcpuCount * hours;
+                    const memCost = specInfo["内存"]["按需单价"] * memSize * hours;
+                    hostConfig["主机费用"] = parseFloat((vcpuCost + memCost).toFixed(2));
+                    hostConfig["主机原始费用"] = hostConfig["主机费用"];
+                    hostConfig["折扣说明"] = "按需计费，无包年优惠";
+                }
+            } else {
+                // GPU主机
+                const specKey = document.getElementById("gpuSpec").value;
+                const specInfo = gpuHost[specKey];
+                hostConfig["主机规格"] = specInfo["规格名称"];
+                hostConfig["主机配置"] = specInfo["配置"];
+
+                if (billingType === "monthly" || billingType === "yearly") {
+                    // 按月/包年计费（包年=年数*12个月）
+                    hostConfig["主机原始费用"] = parseFloat((specInfo["包月单价"] * totalMonths).toFixed(2));
+
+                    // 仅包年时计算折扣
+                    if (billingType === "yearly") {
+                        const years = hostConfig["服务时长"];
+                        const specFamily = extractSpecFamily(specInfo["规格名称"], hostConfig["主机类型"]);
+                        const discountResult = getHostDiscount(specFamily, years);
+                        hostConfig["主机折扣"] = discountResult.discount;
+                        hostConfig["折扣说明"] = discountResult.msg;
+                        hostConfig["主机费用"] = parseFloat((hostConfig["主机原始费用"] * discountResult.discount).toFixed(2));
+                        hostConfig["主机优惠金额"] = parseFloat((hostConfig["主机原始费用"] - hostConfig["主机费用"]).toFixed(2));
+                    } else {
+                        // 按月无折扣
+                        hostConfig["主机费用"] = hostConfig["主机原始费用"];
+                        hostConfig["折扣说明"] = "按月计费，无包年优惠";
+                    }
+                } else {
+                    // 按需计费
+                    const hours = hostConfig["服务时长"];
+                    hostConfig["主机费用"] = parseFloat((specInfo["按需单价"] * hours).toFixed(2));
+                    hostConfig["主机原始费用"] = hostConfig["主机费用"];
+                    hostConfig["折扣说明"] = "按需计费，无包年优惠";
+                }
+            }
+
+            // 添加到主机列表
+            hostList.push(hostConfig);
+            
+            // 提示成功
+            alert(`主机添加成功！\n${hostConfig["主机类型"]} - ${hostConfig["主机规格"]}\n费用：${hostConfig["主机费用"].toFixed(2)}元\n${hostConfig["折扣说明"]}`);
+            
+            // 更新主机列表显示
+            renderHostList();
+            
+            // 启用下一步按钮
+            document.getElementById("proceedBtn").disabled = false;
+        }
+
+        // 10. 渲染主机列表
+        function renderHostList() {
+            const hostListEl = document.getElementById("hostList");
+            hostListEl.innerHTML = "";
+
+            if (hostList.length === 0) {
+                hostListEl.innerHTML = "<p>暂无已添加的主机</p>";
+                document.getElementById("proceedBtn").disabled = true;
+                return;
+            }
+
+            hostList.forEach(host => {
+                const hostItem = document.createElement("div");
+                hostItem.className = `host-item ${currentHostId === host.id ? 'selected-host-indicator' : ''}`;
+                hostItem.id = `host_${host.id}`;
+                
+                let diskSummary = "暂无硬盘";
+                if (host["硬盘配置列表"] && host["硬盘配置列表"].length > 0) {
+                    const totalDiskCost = host["硬盘配置列表"].reduce((sum, disk) => sum + disk["最终费用"], 0);
+                    diskSummary = `${host["硬盘配置列表"].length}块硬盘，总费用：${totalDiskCost.toFixed(2)}元`;
+                }
+
+                hostItem.innerHTML = `
+                    <h4>主机 ${host.id}：${host["主机类型"]} - ${host["主机规格"]}</h4>
+                    <p><strong>配置：</strong>${host["主机配置"]}</p>
+                    <p><strong>计费方式：</strong>${host["计费方式"]} | 时长：${host["服务时长"]}${host["时长单位"]}</p>
+                    <p><strong>主机费用：</strong>原始 ${host["主机原始费用"].toFixed(2)}元 | 折扣 ${(host["主机折扣"] * 10).toFixed(1)}折 | 最终 ${host["主机费用"].toFixed(2)}元</p>
+                    <p><strong>折扣说明：</strong>${host["折扣说明"]}</p>
+                    <p><strong>硬盘配置：</strong>${diskSummary}</p>
+                    <div class="host-actions">
+                        <button onclick="selectHost(${host.id})" class="secondary">选择</button>
+                        <button onclick="deleteHost(${host.id})" class="danger">删除</button>
+                    </div>
+                `;
+
+                hostListEl.appendChild(hostItem);
+            });
+        }
+
+        // 11. 切换主机列表显示/隐藏
+        function toggleHostList() {
+            const container = document.getElementById("hostListContainer");
+            if (container.classList.contains("hidden")) {
+                container.classList.remove("hidden");
+                renderHostList();
+            } else {
+                container.classList.add("hidden");
+            }
+        }
+
+        // 12. 选择主机
+        function selectHost(hostId) {
+            currentHostId = hostId;
+            
+            // 更新选中样式
+            document.querySelectorAll('.host-item').forEach(item => {
+                item.classList.remove('selected-host-indicator');
+            });
+            document.getElementById(`host_${hostId}`).classList.add('selected-host-indicator');
+            
+            // 启用下一步按钮
+            document.getElementById("proceedBtn").disabled = false;
+        }
+
+        // 13. 删除主机
+        function deleteHost(hostId) {
+            if (confirm(`确定要删除主机 ${hostId} 吗？`)) {
+                hostList = hostList.filter(host => host.id !== hostId);
+                
+                // 如果删除的是当前选中的主机，重置选中状态
+                if (currentHostId === hostId) {
+                    currentHostId = null;
+                    document.getElementById("proceedBtn").disabled = true;
+                }
+                
+                // 重新渲染列表
+                renderHostList();
+            }
+        }
+
+        // 14. 进入硬盘配置步骤
+        function proceedToDisks() {
+            if (!currentHostId) {
+                alert("请先选择一个主机！");
+                return;
+            }
+
+            // 找到当前选中的主机
+            const currentHost = hostList.find(host => host.id === currentHostId);
+            if (!currentHost) {
+                alert("选中的主机不存在！");
+                return;
+            }
+
+            // 显示步骤2
+            document.getElementById("step1").classList.add("hidden");
+            document.getElementById("step2").classList.remove("hidden");
+
+            // 显示当前主机信息
+            const hostInfoEl = document.getElementById("currentHostInfo");
+            hostInfoEl.textContent = `当前配置主机：${currentHost.id} - ${currentHost["主机类型"]} - ${currentHost["主机规格"]} | 计费方式：${currentHost["计费方式"]} ${currentHost["服务时长"]}${currentHost["时长单位"]}`;
+            hostInfoEl.classList.remove("hidden");
+
+            // 显示硬盘折扣信息（仅包年时生效）
+            const diskDiscountInfo = document.getElementById("diskDiscountInfo");
+            if (currentHost["计费方式"] === "包年") {
+                const diskDiscount = getDiskDiscount(currentHost["服务时长"]);
+                currentHost["硬盘总折扣"] = diskDiscount.discount;
+                diskDiscountInfo.textContent = `💡 硬盘将同步主机包年优惠：${diskDiscount.msg}`;
+                diskDiscountInfo.classList.remove("hidden");
+            } else {
+                diskDiscountInfo.textContent = `💡 ${currentHost["计费方式"]}计费，无包年优惠`;
+                diskDiscountInfo.classList.remove("hidden");
+            }
+
+            // 渲染当前主机的硬盘列表
+            renderCurrentHostDisks();
+        }
+
+        // 15. 返回主机管理
+        function backToHosts() {
+            document.getElementById("step2").classList.add("hidden");
+            document.getElementById("step1").classList.remove("hidden");
+        }
+
+        // 16. 为当前主机添加硬盘（调整：仅包年享折扣）
+        function addDiskToHost() {
+            if (!currentHostId) {
+                alert("未选中任何主机！");
+                return;
+            }
+
+            const currentHost = hostList.find(host => host.id === currentHostId);
+            if (!currentHost) {
+                alert("选中的主机不存在！");
+                return;
+            }
+
+            const diskType = document.getElementById("diskType").value;
+            const capacity = parseInt(document.getElementById("diskCapacity").value);
+            
+            if (!diskType || !capacity || capacity < 1) {
+                alert("请选择硬盘类型并输入有效容量！");
+                return;
+            }
+
+            const diskPrices = diskTypes[diskType];
+            let diskOriginal = 0;
+            let diskFinal = 0;
+            let diskDiscount = 1.0;
+            let diskSaving = 0;
+            let diskDiscountMsg = "";
+
+            // 计算硬盘费用（统一按主机计费方式处理）
+            if (currentHost["计费方式"] === "按月" || currentHost["计费方式"] === "包年") {
+                // 按月/包年：转换为月数计算
+                const totalMonths = currentHost["计费方式"] === "包年" ? currentHost["服务时长"] * 12 : currentHost["服务时长"];
+                diskOriginal = diskPrices["包月单价"] * capacity * totalMonths;
+
+                // 仅包年时计算折扣
+                if (currentHost["计费方式"] === "包年") {
+                    const discountResult = getDiskDiscount(currentHost["服务时长"]);
+                    diskDiscount = discountResult.discount;
+                    diskDiscountMsg = discountResult.msg;
+                } else {
+                    diskDiscountMsg = "按月计费，无包年优惠";
+                }
+                diskFinal = diskOriginal * diskDiscount;
+                diskSaving = diskOriginal - diskFinal;
+            } else {
+                // 按需计费
+                const hours = currentHost["服务时长"];
+                diskOriginal = diskPrices["按需单价"] * capacity * hours;
+                diskFinal = diskOriginal;
+                diskDiscountMsg = "按需计费，无包年优惠";
+            }
+
+            // 创建硬盘配置对象
+            const diskConfig = {
+                "硬盘类型": diskType,
+                "容量": `${capacity}GB`,
+                "原始费用": parseFloat(diskOriginal.toFixed(2)),
+                "折扣": parseFloat(diskDiscount.toFixed(2)),
+                "优惠金额": parseFloat(diskSaving.toFixed(2)),
+                "最终费用": parseFloat(diskFinal.toFixed(2)),
+                "折扣说明": diskDiscountMsg
+            };
+
+            // 添加到当前主机的硬盘列表
+            if (!currentHost["硬盘配置列表"]) {
+                currentHost["硬盘配置列表"] = [];
+            }
+            currentHost["硬盘配置列表"].push(diskConfig);
+
+            // 更新页面显示
+            renderCurrentHostDisks();
+
+            // 重置输入框
+            document.getElementById("diskCapacity").value = "100";
+
+            alert(`硬盘添加成功！\n${diskType} ${capacity}GB | 最终费用：${diskFinal.toFixed(2)}元\n${diskDiscountMsg}`);
+        }
+
+        // 17. 渲染当前主机的硬盘列表
+        function renderCurrentHostDisks() {
+            if (!currentHostId) return;
+
+            const currentHost = hostList.find(host => host.id === currentHostId);
+            if (!currentHost) return;
+
+            const diskListEl = document.getElementById("currentHostDiskList");
+            diskListEl.innerHTML = "";
+
+            if (!currentHost["硬盘配置列表"] || currentHost["硬盘配置列表"].length === 0) {
+                diskListEl.innerHTML = "<p>暂无添加的硬盘</p>";
+                return;
+            }
+
+            currentHost["硬盘配置列表"].forEach((disk, index) => {
+                const diskItem = document.createElement("div");
+                diskItem.className = "disk-item";
+                diskItem.innerHTML = `
+                    <p><strong>${index + 1}. 类型：</strong>${disk["硬盘类型"]}</p>
+                    <p><strong>容量：</strong>${disk["容量"]}</p>
+                    <p><strong>费用：</strong>原始 ${disk["原始费用"].toFixed(2)}元 | 折扣 ${(disk["折扣"] * 10).toFixed(1)}折 | 最终 ${disk["最终费用"].toFixed(2)}元</p>
+                    <p><strong>折扣说明：</strong>${disk["折扣说明"]}</p>
+                `;
+                diskListEl.appendChild(diskItem);
+            });
+
+            // 计算硬盘总费用
+            const totalDiskCost = currentHost["硬盘配置列表"].reduce((sum, disk) => sum + disk["最终费用"], 0);
+            const totalDiskOriginal = currentHost["硬盘配置列表"].reduce((sum, disk) => sum + disk["原始费用"], 0);
+            const totalDiskSaving = currentHost["硬盘配置列表"].reduce((sum, disk) => sum + disk["优惠金额"], 0);
+
+            // 更新主机的硬盘总费用
+            currentHost["硬盘总原始费用"] = parseFloat(totalDiskOriginal.toFixed(2));
+            currentHost["硬盘总费用"] = parseFloat(totalDiskCost.toFixed(2));
+            currentHost["硬盘总优惠金额"] = parseFloat(totalDiskSaving.toFixed(2));
+        }
+
+        // 18. 完成当前主机硬盘配置
+        function finishDiskAdding() {
+            alert(`主机 ${currentHostId} 的硬盘配置已保存！`);
+            backToHosts();
+        }
+
+        // 19. 生成完整报价单
+        function generateQuote() {
+            if (hostList.length === 0) {
+                alert("请先添加至少一个主机！");
+                return;
+            }
+
+            // 计算总计
+            let totalHostCost = 0;
+            let totalDiskCost = 0;
+            let totalOriginalCost = 0;
+            let totalDiscount = 0;
+
+            hostList.forEach(host => {
+                totalHostCost += host["主机费用"];
+                totalOriginalCost += host["主机原始费用"];
+                totalDiscount += host["主机优惠金额"];
+
+                if (host["硬盘配置列表"] && host["硬盘配置列表"].length > 0) {
+                    host["硬盘配置列表"].forEach(disk => {
+                        totalDiskCost += disk["最终费用"];
+                        totalOriginalCost += disk["原始费用"];
+                        totalDiscount += disk["优惠金额"];
+                    });
+                }
+            });
+
+            const grandTotal = parseFloat((totalHostCost + totalDiskCost).toFixed(2));
+            totalOriginalCost = parseFloat(totalOriginalCost.toFixed(2));
+            totalDiscount = parseFloat(totalDiscount.toFixed(2));
+
+            // 生成报价单HTML
+            const quoteResult = document.getElementById("quoteResult");
+            quoteResult.classList.remove("hidden");
+            
+            let quoteHTML = `
+                <div class="quote-header">
+                    <h2>天翼云价格报价单（多主机版）</h2>
+                    <p>报价单号：TYC-${new Date().toLocaleString().replace(/[^0-9]/g, '').slice(0, 14)}</p>
+                    <p>报价时间：${new Date().toLocaleString()}</p>
+                    <p>主机数量：${hostList.length}台 | 总计优惠：原始总价 ${totalOriginalCost.toFixed(2)}元 | 优惠金额 ${totalDiscount.toFixed(2)}元 | 优惠率 ${totalOriginalCost > 0 ? (((totalOriginalCost - grandTotal)/totalOriginalCost)*100).toFixed(1) : 0}%</p>
+                </div>
+
+                <div class="quote-section">
+                    <h3>一、云主机配置明细</h3>
+            `;
+
+            // 添加每个主机的明细
+            hostList.forEach((host, hostIndex) => {
+                quoteHTML += `
+                    <div style="margin-left: 20px; margin-bottom: 15px;">
+                        <h4>主机 ${host.id}：${host["主机类型"]} - ${host["主机规格"]}</h4>
+                        <p><strong>配置：</strong>${host["主机配置"]}</p>
+                        <p><strong>计费方式：</strong>${host["计费方式"]} | 时长：${host["服务时长"]}${host["时长单位"]}</p>
+                        <p><strong>主机费用：</strong>原始 ${host["主机原始费用"].toFixed(2)}元 | 折扣 ${(host["主机折扣"] * 10).toFixed(1)}折 | 优惠 ${host["主机优惠金额"].toFixed(2)}元 | 最终 ${host["主机费用"].toFixed(2)}元</p>
+                        <p><strong>折扣说明：</strong>${host["折扣说明"]}</p>
+                `;
+
+                // 添加该主机的硬盘明细
+                if (host["硬盘配置列表"] && host["硬盘配置列表"].length > 0) {
+                    quoteHTML += `<h5 style="margin: 10px 0 5px;">硬盘配置（${host["硬盘配置列表"].length}块）：</h5>`;
+                    
+                    host["硬盘配置列表"].forEach((disk, diskIndex) => {
+                        quoteHTML += `
+                            <p style="margin-left: 20px;">
+                                ${diskIndex + 1}. <strong>类型：</strong>${disk["硬盘类型"]} | <strong>容量：</strong>${disk["容量"]} | 
+                                <strong>费用：</strong>原始 ${disk["原始费用"].toFixed(2)}元 | 折扣 ${(disk["折扣"] * 10).toFixed(1)}折 | 优惠 ${disk["优惠金额"].toFixed(2)}元 | 最终 ${disk["最终费用"].toFixed(2)}元 |
+                                <strong>折扣说明：</strong>${disk["折扣说明"]}
+                            </p>
+                        `;
+                    });
+
+                    // 硬盘汇总
+                    const hostDiskTotal = host["硬盘配置列表"].reduce((sum, disk) => sum + disk["最终费用"], 0);
+                    quoteHTML += `<p style="margin-left: 20px;"><strong>主机${host.id}硬盘总计：</strong>${hostDiskTotal.toFixed(2)}元</p>`;
+                } else {
+                    quoteHTML += `<p style="margin-left: 20px;"><strong>硬盘配置：</strong>无</p>`;
+                }
+
+                quoteHTML += `</div>`;
+            });
+
+            // 价格汇总
+            quoteHTML += `
+                </div>
+
+                <div class="quote-section">
+                    <h3>二、价格汇总</h3>
+                    <p><strong>所有主机费用合计：</strong>${totalHostCost.toFixed(2)}元</p>
+                    <p><strong>所有硬盘费用合计：</strong>${totalDiskCost.toFixed(2)}元</p>
+                    ${totalDiscount > 0 ? `<p><strong>优惠总金额：</strong>${totalDiscount.toFixed(2)}元</p>` : ""}
+                    <p class="highlight">💡 报价总计：${grandTotal.toFixed(2)}元</p>
+                </div>
+            `;
+
+            quoteResult.innerHTML = quoteHTML;
+
+            // 隐藏步骤2，显示报价单
+            document.getElementById("step2").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
